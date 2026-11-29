@@ -2,7 +2,7 @@
 
 A service between a trading app and the trading engine (TradeCore). It streams a trader's open positions to the app and brings a reconnecting app back to the engine's state with the cheapest correct action: live, replay, snapshot or reset. It closes a position at most once per idempotency key, even when the engine's answer is lost.
 
-[`SPEC.md`](SPEC.md) is the product spec. [`WALKTHROUGH.md`](WALKTHROUGH.md) explains the decision logic. [`AI_USAGE.md`](AI_USAGE.md) says how an AI agent was used.
+[`SPEC.md`](SPEC.md) is the product spec ([`SPEC.pdf`](SPEC.pdf) is the same text on two A4 pages). [`WALKTHROUGH.md`](WALKTHROUGH.md) explains the decision logic. [`AI_USAGE.md`](AI_USAGE.md) says how an AI agent was used.
 
 ## Requirements
 
