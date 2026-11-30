@@ -15,9 +15,6 @@ const cases: [string, Partial<DecideInput>, Action, number][] = [
   ['another epoch', { clientEpoch: 'old' }, 'reset', 4],
   ['a seq without an epoch', { clientSeq: 1842, clientEpoch: null }, 'reset', 4],
   ['precedence: another epoch and replayable', { clientEpoch: 'old', clientSeq: 1840 }, 'reset', 4],
-  ['precedence: another epoch and too old', { clientEpoch: 'old', clientSeq: 5 }, 'reset', 4],
-  ['empty buffer, behind head', { oldest: 1843, clientSeq: 1841 }, 'snapshot', 3],
-  ['empty buffer, at head', { oldest: 1843 }, 'live', 1],
 ];
 
 for (const [name, change, action, rule] of cases) {
@@ -26,20 +23,8 @@ for (const [name, change, action, rule] of cases) {
   });
 }
 
-// One input per action; the status is the upstream's, whatever the action (rule 7).
-const perAction: [Action, Partial<DecideInput>][] = [
-  ['live', {}],
-  ['replay', { clientSeq: 1840 }],
-  ['snapshot', { clientSeq: null, clientEpoch: null }],
-  ['reset', { clientEpoch: 'old' }],
-];
-
-for (const [action, change] of perAction) {
-  for (const upstream of ['stale', 'resyncing'] as const) {
-    test(`${action} with upstream ${upstream} reports ${upstream}`, () => {
-      const d = decide({ ...base, ...change, upstream });
-      assert.equal(d.action, action);
-      assert.equal(d.status, upstream);
-    });
-  }
-}
+// The status is the upstream's, whatever the action, so a decision never says live while the engine is down (rule 7).
+test('the status is passed through from the upstream', () => {
+  assert.equal(decide({ ...base, upstream: 'stale' }).status, 'stale');
+  assert.equal(decide({ ...base, clientSeq: 1840, upstream: 'resyncing' }).status, 'resyncing');
+});

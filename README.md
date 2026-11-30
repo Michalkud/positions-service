@@ -162,9 +162,14 @@ $ curl -s -w ' [HTTP %{http_code}]\n' -X POST http://localhost:4010/v1/positions
 
 ## Tests
 
-- **Integration test 1** (`test/resync.test.ts`): the engine stream drops mid-change and the app converges by replay, with no snapshot.
-- **Integration test 2** (`test/close.test.ts`, and over HTTP in `test/http.test.ts`): the engine executes a close but its answer stalls; 20 concurrent requests with one key; the engine gets exactly one close and every request gets `closed`.
-- The other files cover the decision table, the judge, each HTTP answer, the account loop, the store, the engine client, the mock and the settings.
+Only the tests the brief asks for: one per rule the brief marks as code, plus the two integration tests.
+
+- **Decision table** (`test/decide.test.ts`): rules 1 to 4, the edge of the buffer, the precedence, and the status passed through (rule 7).
+- **Integration test 1** (`test/resync.test.ts`): the engine stream drops mid-change and the app converges by replay, with no snapshot. The same file has one test each for rules 4, 5 and 7.
+- **Integration test 2** (`test/http.test.ts`): in `close_timeout` the engine executes the close but its answer stalls; 20 concurrent requests with one key; the engine gets exactly one close and every request gets `closed`. The same file checks a reused key with another body (`422`).
+- **Close rules** (`test/close.test.ts`): rule A (sent once, recorded), rule B (same key, no second call), rule C (stale version, current position), rule D (pending, then settled by the event; `not_executed` and `unconfirmed` at the deadline; recovery after a restart).
+- **Judge** (`test/judge.test.ts`): what one engine event proves about a timed-out close.
+- **Rule 6** (`test/account.test.ts`): duplicates are dropped and counted.
 
 ## Known limits
 
